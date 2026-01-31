@@ -1,34 +1,30 @@
-from langchain_openai import ChatOpenAI
-from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_core.runnables.history import RunnableWithMessageHistory
-from langchain_core.chat_history import InMemoryChatMessageHistory
+from abc import ABC, abstractmethod
+from typing import Dict, Any
 
 
-class BaseAgent:
-    def __init__(self, name: str, system_prompt: str):
-        self.name = name
-        self.system_prompt = system_prompt
+class BaseAgent(ABC):
+    """
+    Abstract base class for all agents.
+    Every agent must implement run().
+    """
 
-        # LLM
-        self.llm = ChatOpenAI(
-            model="gpt-4o-mini",
-            temperature=0.3
-        )
+    name: str = "BaseAgent"
+    role: str = "Generic Agent"
 
-        # Memory
-        self.history = InMemoryChatMessageHistory()
+    def __init__(self):
+        self.description = ""
 
-        # Wrap LLM with memory support
-        self.chain = RunnableWithMessageHistory(
-            self.llm,
-            lambda _: self.history
-        )
+    @abstractmethod
+    def run(self, task_id: str, query: str, memory: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Execute agent logic.
 
-    def process(self, input_text: str) -> str:
-        messages = [
-            SystemMessage(content=self.system_prompt),
-            HumanMessage(content=input_text)
-        ]
+        Args:
+            task_id: Unique task identifier
+            query: User input
+            memory: Shared task memory
 
-        result = self.chain.invoke(messages)
-        return result.content
+        Returns:
+            Dictionary output of agent execution
+        """
+        pass

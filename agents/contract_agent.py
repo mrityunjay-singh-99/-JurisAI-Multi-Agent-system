@@ -1,19 +1,42 @@
-# app/agents/contract_agent.py
-
-from app.services.llm_client import LLMClient
-from app.utils.prompt_templates import contract_review_prompt
+from typing import Dict, Any
+from app.agents.base_agent import BaseAgent
 
 
-class ContractReviewAgent:
-    def __init__(self):
-        self.llm = LLMClient()
+class ContractAgent(BaseAgent):
+    name = "ContractAgent"
+    role = "Analyze contracts for clauses, obligations, and risks"
 
-    async def run(self, contract_text: str):
-        prompt = contract_review_prompt.format(contract_text=contract_text)
+    def run(self, task_id: str, query: str, memory: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Perform contract analysis.
 
-        response = await self.llm.generate_response(
-            system_prompt="You are a legal contract analysis agent.",
-            user_prompt=prompt,
-        )
+        Args:
+            task_id: Unique task ID
+            query: Legal contract text or question
+            memory: Shared task memory
 
-        return response
+        Returns:
+            Structured contract analysis
+        """
+
+        # --- Simulated logic (LLM will replace later) ---
+        identified_clauses = [
+            "Termination Clause",
+            "Liability Clause",
+            "Confidentiality Clause"
+        ]
+
+        risks = [
+            "Early termination penalty",
+            "Unlimited liability exposure"
+        ]
+
+        result = {
+            "agent": self.name,
+            "analysis_type": "contract_review",
+            "identified_clauses": identified_clauses,
+            "potential_risks": risks,
+            "summary": "Contract contains high-risk termination and liability clauses."
+        }
+
+        return result
